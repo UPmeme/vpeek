@@ -530,12 +530,13 @@ fn run_review(
         );
         for pg in &report.pages {
             println!(
-                "  page {}/{}: {} [{} | {} | {}x{} | still={} black={} | ~{} tok]",
+                "  page {}/{}: {} [{} | {}..{} | {}x{} | still={} black={} | ~{} tok]",
                 pg.page,
                 pg.total_pages,
                 pg.path.display(),
                 pg.tile_range,
-                format!("{}..{}", pg.start, pg.end),
+                pg.start,
+                pg.end,
                 pg.grid.canvas_w,
                 pg.grid.canvas_h,
                 pg.still_tiles,
@@ -613,17 +614,16 @@ fn run_overview(
         meta.duration_sec
     };
 
-    let sample_fps = sample_fps_override.unwrap_or_else(|| {
-        if scan_dur <= 90.0 {
-            2.0
-        } else if scan_dur <= 600.0 {
-            1.0
-        } else if scan_dur <= 1800.0 {
-            0.5
-        } else {
-            0.25
-        }
-    });
+    let auto_fps = if scan_dur <= 90.0 {
+        2.0
+    } else if scan_dur <= 600.0 {
+        1.0
+    } else if scan_dur <= 1800.0 {
+        0.5
+    } else {
+        0.25
+    };
+    let sample_fps = sample_fps_override.unwrap_or(auto_fps);
 
     let out_path = output.unwrap_or_else(|| default_out_path(video, "overview.jpg"));
 
@@ -787,7 +787,10 @@ fn run_zoom(
             .and_then(|s| s.to_str())
             .unwrap_or("video");
         let parent = video.parent().unwrap_or_else(|| Path::new("."));
-        parent.join(format!("{stem}_zoom_{}s_{}s", start_sec as u64, end_sec as u64))
+        parent.join(format!(
+            "{stem}_zoom_{}s_{}s",
+            start_sec as u64, end_sec as u64
+        ))
     });
     std::fs::create_dir_all(&dir)?;
 
@@ -859,7 +862,13 @@ mod tests {
     #[test]
     fn paginated_paths_skip_suffix_for_single_page() {
         let base = Path::new("/tmp/out/demo_review.jpg");
-        assert_eq!(paginated_path(base, 1, 1), PathBuf::from("/tmp/out/demo_review.jpg"));
-        assert_eq!(paginated_path(base, 2, 4), PathBuf::from("/tmp/out/demo_review_p02.jpg"));
+        assert_eq!(
+            paginated_path(base, 1, 1),
+            PathBuf::from("/tmp/out/demo_review.jpg")
+        );
+        assert_eq!(
+            paginated_path(base, 2, 4),
+            PathBuf::from("/tmp/out/demo_review_p02.jpg")
+        );
     }
 }

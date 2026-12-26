@@ -129,11 +129,9 @@ pub fn plan_grid(
         let mut best_cols = 1_u32;
         let mut best_cell_area = 0.0_f64;
         for c in 1..=n.min(8) {
-            let r = (n + c - 1) / c;
+            let r = n.div_ceil(c);
             let avail_w = max_w.saturating_sub(padding * (c + 1)).max(64) as f64;
-            let avail_h = max_h
-                .saturating_sub(footer_h + padding * (r + 1))
-                .max(64) as f64;
+            let avail_h = max_h.saturating_sub(footer_h + padding * (r + 1)).max(64) as f64;
             let cw_by_w = avail_w / (c as f64);
             let ch_by_h = avail_h / (r as f64);
             let cw = cw_by_w.min(ch_by_h * aspect);
@@ -147,7 +145,7 @@ pub fn plan_grid(
         best_cols
     };
 
-    let rows = (n + cols - 1) / cols;
+    let rows = n.div_ceil(cols);
     let avail_w = max_w.saturating_sub(padding * (cols + 1)).max(64) as f64;
     let avail_h = max_h
         .saturating_sub(footer_h + padding * (rows + 1))
@@ -218,7 +216,7 @@ mod tests {
     #[test]
     fn claude_caps_large_images_around_1568() {
         let t = ModelProfile::Claude.estimate_image_tokens(1920, 1080);
-        assert!(t <= 1600 && t >= 1200, "unexpected claude tokens: {t}");
+        assert!((1200..=1600).contains(&t), "unexpected claude tokens: {t}");
     }
 
     #[test]

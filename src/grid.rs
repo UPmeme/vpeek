@@ -56,7 +56,15 @@ pub fn render_overview_grid(
         let y0 = plan.padding + row * (plan.cell_h + plan.padding);
 
         blit(&mut canvas, cell_img, x0, y0);
-        draw_border(&mut canvas, x0, y0, plan.cell_w, plan.cell_h, 1, CELL_BORDER);
+        draw_border(
+            &mut canvas,
+            x0,
+            y0,
+            plan.cell_w,
+            plan.cell_h,
+            1,
+            CELL_BORDER,
+        );
 
         let label = format!("#{:02} {}", kf.tile_id, kf.timestamp_fmt);
         draw_badge(
@@ -105,11 +113,27 @@ pub fn render_review_page(
         blit(&mut canvas, cell_img, x0, y0);
 
         if cell.is_black {
-            draw_border(&mut canvas, x0, y0, plan.cell_w, plan.cell_h, 4, BLACK_AMBER);
+            draw_border(
+                &mut canvas,
+                x0,
+                y0,
+                plan.cell_w,
+                plan.cell_h,
+                4,
+                BLACK_AMBER,
+            );
         } else if cell.is_still {
             draw_border(&mut canvas, x0, y0, plan.cell_w, plan.cell_h, 4, STILL_RED);
         } else {
-            draw_border(&mut canvas, x0, y0, plan.cell_w, plan.cell_h, 1, CELL_BORDER);
+            draw_border(
+                &mut canvas,
+                x0,
+                y0,
+                plan.cell_w,
+                plan.cell_h,
+                1,
+                CELL_BORDER,
+            );
         }
 
         let label = format!("#{:02} {}", cell.global_index + 1, cell.timestamp_fmt);
@@ -161,8 +185,8 @@ pub fn render_review_page(
 
 fn draw_footer(canvas: &mut RgbImage, plan: &GridPlan, footer_text: &str) {
     let scale = if plan.canvas_w >= 1100 { 2 } else { 1 };
-    let y = plan.canvas_h.saturating_sub(plan.footer_h)
-        + (plan.footer_h.saturating_sub(7 * scale)) / 2;
+    let y =
+        plan.canvas_h.saturating_sub(plan.footer_h) + (plan.footer_h.saturating_sub(7 * scale)) / 2;
     draw_text(canvas, plan.padding + 4, y, footer_text, scale, FOOTER_FG);
 }
 

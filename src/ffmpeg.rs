@@ -159,16 +159,7 @@ pub fn sample_frames_pipe(
     cmd.arg("-i")
         .arg(video)
         .args([
-            "-an",
-            "-sn",
-            "-dn",
-            "-vf",
-            &vf,
-            "-f",
-            "rawvideo",
-            "-pix_fmt",
-            "rgb24",
-            "pipe:1",
+            "-an", "-sn", "-dn", "-vf", &vf, "-f", "rawvideo", "-pix_fmt", "rgb24", "pipe:1",
         ])
         .stdout(Stdio::piped())
         .stderr(Stdio::piped());

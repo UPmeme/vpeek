@@ -143,6 +143,7 @@ pub fn draw_border(
 }
 
 /// Draw a high-contrast badge pill with text inside.
+#[allow(clippy::too_many_arguments)]
 pub fn draw_badge(
     img: &mut RgbImage,
     x: u32,
